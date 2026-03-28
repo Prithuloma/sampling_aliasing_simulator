@@ -1,3 +1,4 @@
+
 # Signal Sampling & Aliasing Visualizer
 
 An interactive Flask web app that demonstrates the **Nyquist-Shannon Sampling Theorem**
@@ -95,3 +96,7 @@ f_s ≥ 2 × f_signal
 | Backend  | Python 3, Flask         |
 | Graphing | Matplotlib, NumPy, SciPy|
 | Frontend | HTML5, CSS3, Vanilla JS |
+=======
+# sampling_aliasing_simulator
+A Python GUI project demonstrating sampling and aliasing using signal visualization.
+>>>>>>> c27690f86083eb5462d8024d6ab7ac912ef5ece2
