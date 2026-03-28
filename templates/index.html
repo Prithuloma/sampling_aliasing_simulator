@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signal Sampling &amp; Aliasing Visualizer</title>
+
+  <!-- Google Fonts: Space Mono (monospace / technical) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════════════════
+       CSS VARIABLES — single place to change the theme
+    ═══════════════════════════════════════════════════════ */
+    :root {
+      --bg-dark:      #070b12;
+      --bg-card:      #0f1623;
+      --bg-panel:     #151d2e;
+      --border:       #1e2d45;
+      --border-glow:  #1e4a7a;
+      --accent-blue:  #38bdf8;
+      --accent-green: #4ade80;
+      --accent-red:   #f87171;
+      --accent-amber: #fb923c;
+      --text-primary: #e2e8f0;
+      --text-muted:   #64748b;
+      --text-label:   #94a3b8;
+      --font-mono:    'Space Mono', monospace;
+      --font-body:    'DM Sans', sans-serif;
+      --radius:       12px;
+      --radius-sm:    8px;
+      --shadow:       0 24px 64px rgba(0,0,0,0.6);
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 60px;
+
+      /* Subtle grid background texture */
+      background-image:
+        linear-gradient(rgba(56,189,248,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       HEADER
+    ═══════════════════════════════════════════════════════ */
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .header-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      opacity: 0.8;
+    }
+
+    header h1 {
+      font-family: var(--font-mono);
+      font-size: clamp(22px, 4vw, 36px);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    header h1 span { color: var(--accent-blue); }
+
+    .header-sub {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 300;
+      letter-spacing: 0.3px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       MAIN CARD
+    ═══════════════════════════════════════════════════════ */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 820px;
+      padding: 36px 40px 40px;
+      animation: fadeUp 0.6s ease 0.1s both;
+    }
+
+    /* Top tag bar */
+    .card-tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 1px solid;
+    }
+    .tag-blue  { color: var(--accent-blue);  border-color: var(--accent-blue);  background: rgba(56,189,248,0.08); }
+    .tag-amber { color: var(--accent-amber); border-color: var(--accent-amber); background: rgba(251,146,60,0.08); }
+
+    /* Section divider label */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SLIDERS GRID
+    ═══════════════════════════════════════════════════════ */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 580px) {
+      .controls-grid { grid-template-columns: 1fr; }
+      .card { padding: 24px 20px 28px; }
+    }
+
+    /* Individual slider panel */
+    .slider-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px 16px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .slider-panel:hover { border-color: var(--border-glow); }
+
+    /* Colour accent bar on the left */
+    .slider-panel::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 16px; bottom: 16px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+    }
+    .slider-panel.blue::before  { background: var(--accent-blue); }
+    .slider-panel.amber::before { background: var(--accent-amber); }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+
+    .slider-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--text-label);
+      text-transform: uppercase;
+    }
+
+    /* Dynamic value badge */
+    .value-badge {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 5px;
+      transition: color 0.2s;
+    }
+    .slider-panel.blue  .value-badge { color: var(--accent-blue); }
+    .slider-panel.amber .value-badge { color: var(--accent-amber); }
+
+    .value-unit {
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    /* Range input */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: 2px solid var(--bg-dark);
+      box-shadow: 0 0 8px rgba(56,189,248,0.5);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+      box-shadow: 0 0 14px rgba(56,189,248,0.8);
+    }
+    .slider-panel.amber input[type="range"]::-webkit-slider-thumb {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px rgba(251,146,60,0.5);
+    }
+    .slider-panel.amber input[type="range"]::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 14px rgba(251,146,60,0.8);
+    }
+
+    /* Tick labels below slider */
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .slider-ticks span {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       NYQUIST INFO ROW
+    ═══════════════════════════════════════════════════════ */
+    .nyquist-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      margin-bottom: 24px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-label);
+      flex-wrap: wrap;
+    }
+    .nyquist-info .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .nyquist-formula { color: var(--text-primary); }
+    .nyquist-formula strong { color: var(--accent-blue); }
+
+    /* ═══════════════════════════════════════════════════════
+       GENERATE BUTTON
+    ═══════════════════════════════════════════════════════ */
+    .btn-generate {
+      width: 100%;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 24px rgba(14,165,233,0.3);
+      margin-bottom: 28px;
+    }
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(14,165,233,0.5);
+    }
+    .btn-generate:active { transform: translateY(0); }
+
+    /* Shimmer effect */
+    .btn-generate::before {
+      content: "";
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.4s ease;
+    }
+    .btn-generate:hover::before { left: 150%; }
+
+    /* ═══════════════════════════════════════════════════════
+       STATUS BANNER
+    ═══════════════════════════════════════════════════════ */
+    .status-banner {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid;
+      margin-bottom: 24px;
+      animation: fadeUp 0.3s ease both;
+    }
+    .status-banner.ok {
+      background: rgba(74,222,128,0.07);
+      border-color: rgba(74,222,128,0.3);
+    }
+    .status-banner.error {
+      background: rgba(248,113,113,0.07);
+      border-color: rgba(248,113,113,0.3);
+    }
+
+    .status-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .status-text-wrap {}
+    .status-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .status-banner.ok   .status-title { color: var(--accent-green); }
+    .status-banner.error .status-title { color: var(--accent-red); }
+
+    .status-detail {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       GRAPH OUTPUT
+    ═══════════════════════════════════════════════════════ */
+    .graph-section {
+      display: none;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .graph-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .graph-wrapper {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #0a0e17;
+      position: relative;
+    }
+
+    /* Loading overlay */
+    .graph-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(10,14,23,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    #graph-img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Legend chips below the graph */
+    .legend-row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .legend-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .legend-chip .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════════════ */
+    footer {
+      margin-top: 40px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-align: center;
+      opacity: 0.5;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       ANIMATIONS
+    ═══════════════════════════════════════════════════════ */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header>
+    <p class="header-eyebrow">Signal Processing Demo</p>
+    <h1>Sampling &amp; <span>Aliasing</span> Visualizer</h1>
+    <p class="header-sub">Explore the Nyquist–Shannon sampling theorem interactively</p>
+  </header>
+
+  <!-- ── Main Card ──────────────────────────────────────────────────────── -->
+  <div class="card">
+
+    <!-- Card tag bar -->
+    <div class="card-tag">
+      <span class="tag tag-blue">DSP Concepts</span>
+      <span class="tag tag-amber">Interactive</span>
+    </div>
+
+    <p class="section-label">// Configure Parameters</p>
+
+    <!-- ── Sliders ───────────────────────────────────────────────────────── -->
+    <div class="controls-grid">
+
+      <!-- Signal Frequency slider -->
+      <div class="slider-panel blue">
+        <div class="slider-header">
+          <span class="slider-label">Signal Frequency</span>
+          <span class="value-badge" id="freq-display">5 <span class="value-unit">Hz</span></span>
+        </div>
+        <input
+          type="range"
+          id="freq-slider"
+          min="1" max="30" step="1" value="5"
+          oninput="updateSlider('freq')"
+        />
+        <div class="slider-ticks">
+          <span>1 Hz</span>
+          <span>15 Hz</span>
+          <span>30 Hz</span>
+        </div>
+      </div>
+
+      <!-- Sampling Rate slider -->
+      <div class="slider-panel amber">
+        <div class="slider-header">
+          <span class="slider-label">Sampling Rate</span>
+          <span class="value-badge" id="rate-display">20 <span class="value-unit">Hz</span></span>
+        </div>
+        <input
+          type="range"
+          id="rate-slider"
+          min="2" max="100" step="1" value="20"
+          oninput="updateSlider('rate')"
+        />
+        <div class="slider-ticks">
+          <span>2 Hz</span>
+          <span>50 Hz</span>
+          <span>100 Hz</span>
+        </div>
+      </div>
+
+    </div><!-- /.controls-grid -->
+
+    <!-- ── Nyquist formula reminder ──────────────────────────────────────── -->
+    <div class="nyquist-info">
+      <div class="dot"></div>
+      <span>Nyquist Criterion:</span>
+      <span class="nyquist-formula">
+        f<sub>s</sub> &ge; <strong>2 &times; f</strong>
+        &nbsp;→&nbsp; Sampling Rate must be at least twice the Signal Frequency
+      </span>
+    </div>
+
+    <!-- ── Generate button ───────────────────────────────────────────────── -->
+    <button class="btn-generate" onclick="generateGraph()">
+      ▶ &nbsp; Generate Visualization
+    </button>
+
+    <!-- ── Status Banner (shown after generation) ────────────────────────── -->
+    <div class="status-banner" id="status-banner">
+      <span class="status-icon" id="status-icon"></span>
+      <div class="status-text-wrap">
+        <div class="status-title" id="status-title"></div>
+        <div class="status-detail" id="status-detail"></div>
+      </div>
+    </div>
+
+    <!-- ── Graph Output ───────────────────────────────────────────────────── -->
+    <div class="graph-section" id="graph-section">
+      <p class="graph-label">// Output — Signal Analysis</p>
+      <div class="graph-wrapper">
+        <!-- Loading spinner (shown while image loads) -->
+        <div class="graph-loading" id="graph-loading">
+          <div class="spinner"></div>
+        </div>
+        <img id="graph-img" src="" alt="Signal graph" onload="graphLoaded()" />
+      </div>
+
+      <!-- Legend row -->
+      <div class="legend-row">
+        <div class="legend-chip"><div class="dot" style="background:#38bdf8"></div> Original Signal</div>
+        <div class="legend-chip"><div class="dot" style="background:#fb923c"></div> Sampled Points</div>
+        <div class="legend-chip"><div class="dot" style="background:#4ade80"></div> Reconstructed Signal</div>
+      </div>
+    </div>
+
+  </div><!-- /.card -->
+
+  <footer>SAMPLING &amp; ALIASING DEMO &nbsp;|&nbsp; SIGNAL PROCESSING &nbsp;|&nbsp; BUILT WITH FLASK + MATPLOTLIB</footer>
+
+  <!-- ── JavaScript ─────────────────────────────────────────────────────── -->
+  <script>
+    /**
+     * updateSlider(type)
+     * Called on every slider move. Updates the displayed value badge.
+     */
+    function updateSlider(type) {
+      if (type === 'freq') {
+        const val = document.getElementById('freq-slider').value;
+        document.getElementById('freq-display').innerHTML =
+          `${val} <span class="value-unit">Hz</span>`;
+      } else {
+        const val = document.getElementById('rate-slider').value;
+        document.getElementById('rate-display').innerHTML =
+          `${val} <span class="value-unit">Hz</span>`;
+      }
+    }
+
+    /**
+     * generateGraph()
+     * Reads slider values, posts to /generate, then shows the result.
+     */
+    async function generateGraph() {
+      const frequency    = parseInt(document.getElementById('freq-slider').value);
+      const samplingRate = parseInt(document.getElementById('rate-slider').value);
+
+      // Show the graph section and loading overlay
+      const graphSection = document.getElementById('graph-section');
+      const graphLoading = document.getElementById('graph-loading');
+      graphSection.style.display = 'block';
+      graphLoading.style.display = 'flex';
+
+      // Hide previous status banner
+      document.getElementById('status-banner').style.display = 'none';
+
+      try {
+        // POST request to Flask backend
+        const response = await fetch('/generate', {
+          method : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body   : JSON.stringify({ frequency, sampling_rate: samplingRate })
+        });
+
+        const data = await response.json();
+
+        // Update the graph image (cache-bust with timestamp)
+        const img = document.getElementById('graph-img');
+        img.src = data.image_url + '?t=' + Date.now();
+
+        // Show the status banner
+        showStatus(data);
+
+      } catch (err) {
+        console.error('Error generating graph:', err);
+        graphLoading.style.display = 'none';
+        alert('Something went wrong. Make sure the Flask server is running.');
+      }
+    }
+
+    /**
+     * showStatus(data)
+     * Displays the Nyquist status banner based on the API response.
+     */
+    function showStatus(data) {
+      const banner  = document.getElementById('status-banner');
+      const icon    = document.getElementById('status-icon');
+      const title   = document.getElementById('status-title');
+      const detail  = document.getElementById('status-detail');
+
+      banner.className = 'status-banner'; // reset classes
+
+      if (data.nyquist_ok) {
+        banner.classList.add('ok');
+        icon.textContent  = '✅';
+        title.textContent = 'Correct Sampling — Nyquist Criterion Satisfied';
+        detail.textContent =
+          `Sampling Rate (${data.sampling_rate} Hz) ≥ 2 × Signal Freq (${data.nyquist_freq} Hz). `
+          + 'The signal is faithfully reconstructed.';
+      } else {
+        banner.classList.add('error');
+        icon.textContent  = '❌';
+        title.textContent = 'Aliasing Occurring — Nyquist Criterion Violated';
+        detail.textContent =
+          `Sampling Rate (${data.sampling_rate} Hz) < 2 × Signal Freq (${data.nyquist_freq} Hz). `
+          + 'The reconstructed signal does not match the original.';
+      }
+
+      banner.style.display = 'flex';
+    }
+
+    /**
+     * graphLoaded()
+     * Hides the loading spinner once the <img> has fully loaded.
+     */
+    function graphLoaded() {
+      document.getElementById('graph-loading').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
