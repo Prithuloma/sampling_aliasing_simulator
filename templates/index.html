@@ -17,15 +17,15 @@
       --bg-dark:      #070b12;
       --bg-card:      #0f1623;
       --bg-panel:     #151d2e;
-      --border:       #1e2d45;
-      --border-glow:  #1e4a7a;
-      --accent-blue:  #38bdf8;
-      --accent-green: #4ade80;
+      --border:       #1e2e45;
+      --border-glow:  #b02a6d;
+      --accent-blue:  #ff4da6;
+      --accent-green: #9b5de5;
       --accent-red:   #f87171;
-      --accent-amber: #fb923c;
+      --accent-amber: #ff9f1c;
       --text-primary: #e2e8f0;
       --text-muted:   #64748b;
-      --text-label:   #94a3b8;
+      --text-label:   #7f858e;
       --font-mono:    'Space Mono', monospace;
       --font-body:    'DM Sans', sans-serif;
       --radius:       12px;
@@ -50,8 +50,8 @@
 
       /* Subtle grid background texture */
       background-image:
-        linear-gradient(rgba(56,189,248,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56,189,248,0.025) 1px, transparent 1px);
+        linear-gradient(rgba(255,77,166,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,77,166,0.025) 1px, transparent 1px);
       background-size: 40px 40px;
     }
 
@@ -124,8 +124,8 @@
       border-radius: 4px;
       border: 1px solid;
     }
-    .tag-blue  { color: var(--accent-blue);  border-color: var(--accent-blue);  background: rgba(56,189,248,0.08); }
-    .tag-amber { color: var(--accent-amber); border-color: var(--accent-amber); background: rgba(251,146,60,0.08); }
+    .tag-blue  { color: var(--accent-blue);  border-color: var(--accent-blue);  background: rgba(255,77,166,0.08); }
+    .tag-amber { color: var(--accent-amber); border-color: var(--accent-amber); background: rgba(255,159,28,0.08); }
 
     /* Section divider label */
     .section-label {
@@ -173,6 +173,7 @@
     }
     .slider-panel.blue::before  { background: var(--accent-blue); }
     .slider-panel.amber::before { background: var(--accent-amber); }
+    .slider-panel.green::before { background: var(--accent-green); }
 
     .slider-header {
       display: flex;
@@ -200,6 +201,7 @@
     }
     .slider-panel.blue  .value-badge { color: var(--accent-blue); }
     .slider-panel.amber .value-badge { color: var(--accent-amber); }
+    .slider-panel.green .value-badge { color: var(--accent-green); }
 
     .value-unit {
       font-size: 11px;
@@ -224,20 +226,50 @@
       border-radius: 50%;
       background: var(--accent-blue);
       border: 2px solid var(--bg-dark);
-      box-shadow: 0 0 8px rgba(56,189,248,0.5);
+      box-shadow: 0 0 8px rgba(255,77,166,0.5);
       cursor: pointer;
       transition: transform 0.15s, box-shadow 0.15s;
     }
     input[type="range"]::-webkit-slider-thumb:hover {
       transform: scale(1.25);
-      box-shadow: 0 0 14px rgba(56,189,248,0.8);
+      box-shadow: 0 0 14px rgba(255,77,166,0.8);
     }
     .slider-panel.amber input[type="range"]::-webkit-slider-thumb {
       background: var(--accent-amber);
-      box-shadow: 0 0 8px rgba(251,146,60,0.5);
+      box-shadow: 0 0 8px rgba(255,159,28,0.5);
     }
     .slider-panel.amber input[type="range"]::-webkit-slider-thumb:hover {
-      box-shadow: 0 0 14px rgba(251,146,60,0.8);
+      box-shadow: 0 0 14px rgba(255,159,28,0.8);
+    }
+    .slider-panel.green input[type="range"]::-webkit-slider-thumb {
+      background: var(--accent-green);
+      box-shadow: 0 0 8px rgba(155,93,229,0.45);
+    }
+    .slider-panel.green input[type="range"]::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 14px rgba(155,93,229,0.75);
+    }
+
+    /* Select (dropdown) input — match slider aesthetic */
+    select.signal-select {
+      width: 100%;
+      background: rgba(7,11,18,0.35);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      padding: 10px 12px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .slider-panel:hover select.signal-select { border-color: var(--border-glow); }
+    select.signal-select:focus {
+      border-color: var(--border-glow);
+      box-shadow: 0 0 0 3px rgba(255,77,166,0.12);
     }
 
     /* Tick labels below slider */
@@ -284,7 +316,7 @@
     .btn-generate {
       width: 100%;
       padding: 14px 24px;
-      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      background: linear-gradient(135deg, #ff4da6 0%, #9b5de5 100%);
       color: #fff;
       border: none;
       border-radius: var(--radius-sm);
@@ -297,12 +329,12 @@
       position: relative;
       overflow: hidden;
       transition: transform 0.15s, box-shadow 0.2s;
-      box-shadow: 0 4px 24px rgba(14,165,233,0.3);
+      box-shadow: 0 4px 24px rgba(255,77,166,0.26);
       margin-bottom: 28px;
     }
     .btn-generate:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 32px rgba(14,165,233,0.5);
+      box-shadow: 0 8px 32px rgba(155,93,229,0.35);
     }
     .btn-generate:active { transform: translateY(0); }
 
@@ -331,8 +363,8 @@
       animation: fadeUp 0.3s ease both;
     }
     .status-banner.ok {
-      background: rgba(74,222,128,0.07);
-      border-color: rgba(74,222,128,0.3);
+      background: rgba(155,93,229,0.07);
+      border-color: rgba(155,93,229,0.3);
     }
     .status-banner.error {
       background: rgba(248,113,113,0.07);
@@ -344,7 +376,6 @@
       flex-shrink: 0;
     }
 
-    .status-text-wrap {}
     .status-title {
       font-family: var(--font-mono);
       font-size: 13px;
@@ -517,6 +548,43 @@
         </div>
       </div>
 
+      <!-- Noise Level slider -->
+      <div class="slider-panel green">
+        <div class="slider-header">
+          <span class="slider-label">Noise Level</span>
+          <span class="value-badge" id="noise-display">0.00</span>
+        </div>
+        <input
+          type="range"
+          id="noise-slider"
+          min="0" max="1" step="0.01" value="0"
+          oninput="updateSlider('noise')"
+        />
+        <div class="slider-ticks">
+          <span>0</span>
+          <span>0.5</span>
+          <span>1</span>
+        </div>
+      </div>
+
+      <!-- Signal Type dropdown -->
+      <div class="slider-panel blue">
+        <div class="slider-header">
+          <span class="slider-label">Signal Type</span>
+          <span class="value-badge" id="signaltype-display">Sine</span>
+        </div>
+        <select id="signalType" class="signal-select" onchange="updateSignalType()">
+          <option value="Sine" selected>Sine</option>
+          <option value="Square">Square</option>
+          <option value="Triangle">Triangle</option>
+        </select>
+        <div class="slider-ticks">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+
     </div><!-- /.controls-grid -->
 
     <!-- ── Nyquist formula reminder ──────────────────────────────────────── -->
@@ -556,9 +624,9 @@
 
       <!-- Legend row -->
       <div class="legend-row">
-        <div class="legend-chip"><div class="dot" style="background:#38bdf8"></div> Original Signal</div>
-        <div class="legend-chip"><div class="dot" style="background:#fb923c"></div> Sampled Points</div>
-        <div class="legend-chip"><div class="dot" style="background:#4ade80"></div> Reconstructed Signal</div>
+        <div class="legend-chip" style="color:#ff4da6"><div class="dot" style="background:#ff4da6"></div> Original Signal</div>
+        <div class="legend-chip" style="color:#ff9f1c"><div class="dot" style="background:#ff9f1c"></div> Sampled Points</div>
+        <div class="legend-chip" style="color:#9b5de5"><div class="dot" style="background:#9b5de5"></div> Reconstructed Signal</div>
       </div>
     </div>
 
@@ -577,11 +645,19 @@
         const val = document.getElementById('freq-slider').value;
         document.getElementById('freq-display').innerHTML =
           `${val} <span class="value-unit">Hz</span>`;
-      } else {
+      } else if (type === 'rate') {
         const val = document.getElementById('rate-slider').value;
         document.getElementById('rate-display').innerHTML =
           `${val} <span class="value-unit">Hz</span>`;
+      } else if (type === 'noise') {
+        const val = parseFloat(document.getElementById('noise-slider').value);
+        document.getElementById('noise-display').textContent = val.toFixed(2);
       }
+    }
+
+    function updateSignalType() {
+      const signalType = document.getElementById("signalType").value;
+      document.getElementById("signaltype-display").textContent = signalType;
     }
 
     /**
@@ -591,6 +667,8 @@
     async function generateGraph() {
       const frequency    = parseInt(document.getElementById('freq-slider').value);
       const samplingRate = parseInt(document.getElementById('rate-slider').value);
+      const noiseLevel   = parseFloat(document.getElementById('noise-slider').value);
+      const signalType = document.getElementById("signalType").value;
 
       // Show the graph section and loading overlay
       const graphSection = document.getElementById('graph-section');
@@ -606,7 +684,7 @@
         const response = await fetch('/generate', {
           method : 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body   : JSON.stringify({ frequency, sampling_rate: samplingRate })
+          body   : JSON.stringify({ frequency: frequency, sampling_rate: samplingRate, noise: noiseLevel, signal_type: signalType })
         });
 
         const data = await response.json();
