@@ -1,102 +1,117 @@
+# Sampling and Aliasing Visualizer
 
-# Signal Sampling & Aliasing Visualizer
+This project is an interactive web application designed to demonstrate the Nyquist-Shannon Sampling Theorem and the effects of sampling on different types of signals. It allows users to visualize how continuous signals are sampled and reconstructed under varying conditions.
 
-An interactive Flask web app that demonstrates the **Nyquist-Shannon Sampling Theorem**
-with real-time signal generation and aliasing detection.
+## Overview
 
----
+The application provides a graphical interface where users can configure signal parameters such as frequency, sampling rate, noise level, and signal type. Based on these inputs, the system generates visualizations of:
 
-## Folder Structure
+- The original continuous signal  
+- The sampled discrete points  
+- The reconstructed signal  
 
-```
-signal_app/
+It also evaluates whether the Nyquist criterion is satisfied and indicates the presence of aliasing.
+
+## Features
+
+- Interactive parameter control for:
+  - Signal frequency
+  - Sampling rate
+  - Noise level
+  - Signal type (Sine, Square, Triangle)
+
+- Visualization of:
+  - Original signal
+  - Sampled points
+  - Reconstructed signal
+
+- Support for multiple signal types:
+  - Sine wave
+  - Square wave
+  - Triangle wave
+
+- Reconstruction techniques:
+  - Cubic spline interpolation for smooth signals
+  - Linear interpolation for piecewise signals
+  - Step reconstruction for square signals
+
+- Real-time Nyquist condition check
+
+## Concepts Demonstrated
+
+This project helps in understanding key concepts in Digital Signal Processing:
+
+- Sampling of continuous-time signals  
+- Nyquist-Shannon Sampling Theorem  
+- Aliasing due to undersampling  
+- Signal reconstruction from discrete samples  
+- Effect of noise on signal quality  
+
+## Technology Stack
+
+- Backend: Python (Flask)  
+- Numerical Computation: NumPy, SciPy  
+- Visualization: Matplotlib  
+- Frontend: HTML, CSS, JavaScript  
+
+## Project Structure
+signal_visualizer/
 │
-├── app.py                  ← Flask backend (signal processing + graph)
-├── requirements.txt        ← Python dependencies
-├── README.md               ← This file
+├── signal_app/
+│ ├── static/
+│ │ └── signal_plot.png
+│ ├── templates/
+│ │ └── index.html
+│ ├── app.py
+│ └── pycache/
 │
-├── templates/
-│   └── index.html          ← Full HTML + CSS + JS frontend
-│
-└── static/
-    └── signal_plot.png     ← Auto-generated graph (created on first run)
-```
+├── requirements.txt
+├── README.md
+## Installation and Setup
 
----
+1. Clone the repository:
 
-## Setup & Run Instructions
+git clone https://github.com/your-username/signal-visualizer.git
 
-### Step 1 — Make sure Python is installed
-```bash
-python --version   # Needs Python 3.8 or higher
-```
+cd signal-visualizer
 
-### Step 2 — (Optional but recommended) Create a virtual environment
-```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
 
-# macOS / Linux
-python3 -m venv venv
-source venv/bin/activate
-```
+2. Install dependencies:
 
-### Step 3 — Install dependencies
-```bash
 pip install -r requirements.txt
-```
 
-### Step 4 — Run the Flask app
-```bash
+
+3. Run the application:
+
 python app.py
-```
 
-### Step 5 — Open in your browser
-```
+
+4. Open the application in your browser:
+
 http://127.0.0.1:5000
-```
 
----
 
-## How to Use
+## Usage
 
-1. Drag the **Signal Frequency** slider (1–30 Hz)
-2. Drag the **Sampling Rate** slider (2–100 Hz)
-3. Click **Generate Visualization**
-4. Three panels appear:
-   - **Original Signal** — the continuous sine wave
-   - **Sampled Points** — discrete samples taken at your chosen rate
-   - **Reconstructed Signal** — cubic spline interpolation from samples
-5. A status banner shows:
-   - ✅ **Correct Sampling** when `sampling_rate ≥ 2 × frequency`
-   - ❌ **Aliasing Occurring** when `sampling_rate < 2 × frequency`
+- Adjust the signal frequency and sampling rate using the sliders.  
+- Select the signal type (sine, square, or triangle).  
+- Modify the noise level to observe distortion effects.  
+- Click on "Generate Visualization" to update the graphs.  
+- Observe whether the Nyquist criterion is satisfied and how it affects reconstruction.
 
----
+## Key Improvements
 
-## Theory
+- Added support for multiple signal types  
+- Improved reconstruction accuracy using appropriate interpolation methods  
+- Enhanced noise handling for better visualization of distortion  
+- Improved UI for better interaction and clarity  
 
-**The Nyquist-Shannon Theorem** states that to perfectly reconstruct a signal,
-you must sample it at **at least twice** its highest frequency component.
+## Future Enhancements
+- Frequency domain (FFT) visualization  
+- Real-time animation of sampling  
+- Option to export generated plots  
+- Additional signal types and filters  
 
-```
-f_s ≥ 2 × f_signal
-```
+## License
 
-- When this is satisfied → signal is reconstructed faithfully
-- When this is violated → **aliasing** occurs (a false lower-frequency
-  signal appears in the reconstruction)
-
----
-
-## Tech Stack
-
-| Layer    | Technology              |
-|----------|-------------------------|
-| Backend  | Python 3, Flask         |
-| Graphing | Matplotlib, NumPy, SciPy|
-| Frontend | HTML5, CSS3, Vanilla JS |
-=======
-# sampling_aliasing_simulator
-A Python GUI project demonstrating sampling and aliasing using signal visualization.
->>>>>>> c27690f86083eb5462d8024d6ab7ac912ef5ece2
+This project is developed for educational purposes and can be freely used for learning and academic demonstration.
