@@ -706,8 +706,13 @@
     /**
      * showStatus(data)
      * Displays the Nyquist status banner based on the API response.
+     * Uses slider values for the message (API may not return sampling_rate / nyquist fields).
      */
     function showStatus(data) {
+      const signalFreq = parseInt(document.getElementById('freq-slider').value, 10);
+      const samplingRate = parseInt(document.getElementById('rate-slider').value, 10);
+      const nyquistFreq = 2 * signalFreq;
+
       const banner  = document.getElementById('status-banner');
       const icon    = document.getElementById('status-icon');
       const title   = document.getElementById('status-title');
@@ -720,14 +725,14 @@
         icon.textContent  = '✅';
         title.textContent = 'Correct Sampling — Nyquist Criterion Satisfied';
         detail.textContent =
-          `Sampling Rate (${data.sampling_rate} Hz) ≥ 2 × Signal Freq (${data.nyquist_freq} Hz). `
+          `Sampling Rate (${samplingRate} Hz) ≥ 2 × Signal Frequency (${signalFreq} Hz). `
           + 'The signal is faithfully reconstructed.';
       } else {
         banner.classList.add('error');
         icon.textContent  = '❌';
         title.textContent = 'Aliasing Occurring — Nyquist Criterion Violated';
         detail.textContent =
-          `Sampling Rate (${data.sampling_rate} Hz) < 2 × Signal Freq (${data.nyquist_freq} Hz). `
+          `Sampling Rate (${samplingRate} Hz) < 2 × Signal Frequency (${signalFreq} Hz). `
           + 'The reconstructed signal does not match the original.';
       }
 

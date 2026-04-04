@@ -26,7 +26,6 @@ def generate_graph(signal_freq: float, sampling_rate: float, noise: float = 0.0,
     else:
         original_signal = np.sin(2 * np.pi * signal_freq * t_continuous)
 
-    # 🔥 Increased noise effect
     original_signal = original_signal + noise * 4 * np.random.randn(len(original_signal))
 
     n_samples = int(sampling_rate)
@@ -41,10 +40,9 @@ def generate_graph(signal_freq: float, sampling_rate: float, noise: float = 0.0,
     else:
         sampled_values = np.sin(2 * np.pi * signal_freq * t_sampled)
 
-    # 🔥 Increased noise effect
     sampled_values = sampled_values + noise * 4 * np.random.randn(len(sampled_values))
 
-    # ✅ ONLY THIS PART CHANGED
+    # ✅ ONLY FIXED THIS PART (square reconstruction)
     if signal_type == "sine":
         if n_samples >= 3:
             cubic_spline = interpolate.CubicSpline(t_sampled, sampled_values)
@@ -54,7 +52,11 @@ def generate_graph(signal_freq: float, sampling_rate: float, noise: float = 0.0,
 
     elif signal_type == "square":
         if n_samples >= 2:
-            reconstructed = np.repeat(sampled_values, int(len(t_continuous) / n_samples))[:len(t_continuous)]
+            reconstructed = np.zeros_like(t_continuous)
+            for i in range(n_samples - 1):
+                mask = (t_continuous >= t_sampled[i]) & (t_continuous < t_sampled[i + 1])
+                reconstructed[mask] = sampled_values[i]
+            reconstructed[t_continuous >= t_sampled[-1]] = sampled_values[-1]
         else:
             reconstructed = np.zeros_like(t_continuous)
 
